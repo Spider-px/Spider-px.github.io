@@ -357,24 +357,28 @@ onmouseout="this.style.textDecoration='none'">
 <div style="padding-left:16px; margin-top:8px;">
 <br>
 </div>
-</details >
+</details > -->
 
 <details style="margin:18px 0">
 <summary style="font-size: 32px; font-weight: bold; cursor: pointer; padding: 6px 8px; background: #b5f1f5; border-radius: 4px; box-shadow: 0 2px 6px ; border-radius:8px; ">免杀对抗</summary>
 <div style="padding-left:16px; margin-top:8px;">
+<a href="https://zhigao.xyz/2026/07/28/%E7%AC%AC53%E5%A4%A9-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E6%8D%AE%E5%BA%93%E7%B1%BB%E5%9E%8B-%E7%94%A8%E6%88%B7%E6%9D%83%E9%99%90-%E6%9E%B6%E6%9E%84%E5%88%86%E5%B1%82-%E7%AC%A6%E5%8F%B7%E5%B9%B2%E6%89%B0-%E5%88%A9%E7%94%A8%E8%BF%87%E7%A8%8B-%E5%8F%91%E7%8E%B0%E6%80%9D%E8%B7%AF/#more" style="color:#2378dd" >
+第209天-WebShell篇&静态代码&调用拦截&流量特征&加密混淆&脚本加载执行&Profile头部
+</a >
 <br>
+
 </div>
 </details >
 
-<details style="margin:18px 0">
+<!-- <details style="margin:18px 0">
 <summary style="font-size: 32px; font-weight: bold; cursor: pointer; padding: 6px 8px; background: #b5f1f5; border-radius: 4px; box-shadow: 0 2px 6px ; border-radius:8px; ">内网攻防</summary>
 <div style="padding-left:16px; margin-top:8px;">
 <br>
 </div>
-</details>
+</details> -->
 
 
- -->
+
 ]]></content>
       <categories>
         <category>网页导航</category>
@@ -6193,6 +6197,161 @@ if (!empty($_POST['submit'])) &#123;
       </categories>
       <tags>
         <tag>记录荣誉</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>第209天-WebShell篇&amp;静态代码&amp;调用拦截&amp;流量特征&amp;加密混淆&amp;脚本加载执行&amp;Profile头部</title>
+    <url>/2026/12/30/%E7%AC%AC209%E5%A4%A9-WebShell%E7%AF%87-%E9%9D%99%E6%80%81%E4%BB%A3%E7%A0%81-%E8%B0%83%E7%94%A8%E6%8B%A6%E6%88%AA-%E6%B5%81%E9%87%8F%E7%89%B9%E5%BE%81-%E5%8A%A0%E5%AF%86%E6%B7%B7%E6%B7%86-%E8%84%9A%E6%9C%AC%E5%8A%A0%E8%BD%BD%E6%89%A7%E8%A1%8C-Profile%E5%A4%B4%E9%83%A8/</url>
+    <content><![CDATA[<p><font></font></p>
+<span id="more"></span>
+
+
+<blockquote>
+<p><font style="color:#000000;">知识点：</font></p>
+<p><font style="color:#000000;">1、环境准备-</font><font style="color:#000000;">防护</font><font style="color:#000000;">系统&amp;杀毒产品&amp;</font><font style="color:#000000;">流量云沙箱</font></p>
+<p><font style="color:#000000;">2、WebShell-静态对抗&amp;动态对抗&amp;工具对抗</font></p>
+<p><font style="color:#000000;">章节点：</font></p>
+<p><font style="color:#000000;">1、免杀对象-火R&#x2F;X60全家桶&#x2F;DF&#x2F;卡巴&#x2F;Nod32&#x2F;ESET</font><font style="color:#000000;">&#x2F;</font><font style="color:#000000;">EDR</font><font style="color:#000000;">&#x2F;</font><font style="color:#000000;">微步等</font></p>
+<p><font style="color:#000000;">2、源码魔改-C</font><font style="color:#000000;">2类</font><font style="color:#000000;">&#x2F;Mimikatz&#x2F;冰蝎&#x2F;哥斯拉&#x2F;Fscan&#x2F;Frp</font><font style="color:#000000;">&#x2F;NPS</font><font style="color:#000000;">等</font></p>
+<p><font style="color:#000000;">3、静态手法-特征码&#x2F;抗沙箱&#x2F;抗调试&#x2F;加密混淆&amp;隐写分离&amp;内存封装等</font></p>
+<p><font style="color:#000000;">4、动态手法-API操作&#x2F;注入劫持&#x2F;</font><font style="color:#000000;">回调</font><font style="color:#000000;">&#x2F;DEP&#x2F;APC&#x2F;ASMI&#x2F;ETW&#x2F;Syscall</font></p>
+<p><font style="color:#000000;">5、</font><font style="color:#000000;">动态手法-</font><font style="color:#000000;">PEB&#x2F;IAT&#x2F;致盲&#x2F;InlineHOOK&#x2F;Detours&#x2F;RWX&#x2F;DEP机制等</font></p>
+<p><font style="color:#000000;">7、武器开发-中转Profile&#x2F;ShellCode加载器&#x2F;BOF插件&#x2F;白加黑筛选等</font></p>
+<p><font style="color:#000000;">8、保护手法-待补充</font></p>
+<p><font style="color:#000000;">简要点：</font></p>
+<p><font style="color:#000000;">1、认知需要免杀的对象有哪些</font></p>
+<p><font style="color:#000000;">-各类杀毒产品，EDR，</font><font style="color:#000000;">N&#x2F;H&#x2F;IDS，云沙箱</font><font style="color:#000000;">平台等</font></p>
+<p><font style="color:#000000;">2、认知需要免杀的目标有哪些</font></p>
+<p><font style="color:#000000;">-Webshell&#x2F;内存马</font></p>
+<p><font style="color:#000000;">-C2&#x2F;</font><font style="color:#000000;">银狐&#x2F;Vshell</font><font style="color:#000000;">类</font></p>
+<p><font style="color:#000000;">-渗透测试安全工具类</font></p>
+<p><font style="color:#000000;">-红队APT钓鱼文档类</font></p>
+<p><font style="color:#000000;">3、认知需要免杀的技术有哪些</font></p>
+<p><font style="color:#000000;">静态手法，动态手法，保护手法，二改魔改，武器开发等</font></p>
+</blockquote>
+<p><font style="color:#ff0000;background-color:#ffff00;"></font></p>
+<p><font style="color:#ff0000;background-color:#ffff00;">演示案例：</font></p>
+<p><font style="color:#ff0000;background-color:#ffffff;">➢ 免杀对抗-Webshell篇-静态代码&amp;动态调用&amp;工具指纹</font></p>
+<p><font style="color:#ff0000;background-color:#ffffff;"></font></p>
+<p><font style="color:#ff0000;background-color:#ffffff;">这节课也没讲什么内容，就是引出了一些内容</font></p>
+<p>引出问题：</p>
+<p>1、webshell工具里面的后门代码不被杀毒检测到-加密混淆</p>
+<p>2、webshell工具里面的功能操作不被杀毒拦截到-二开魔改</p>
+<p>3、webshell工具里面的操作连接不被平台捕获到-魔改开发</p>
+<p><font style="color:#ff0000;background-color:#ffffff;"></font></p>
+<h1 id="一、开源项目举例"><a href="#一、开源项目举例" class="headerlink" title="一、开源项目举例"></a>一、开源项目举例</h1><p>这些就是不同的webshell生成器&#x2F;代码混淆，不全部演示！无非就是webshell的写法不一样，上传成功不代表不查杀，我们上传webshell最终目的还是要操作的，但是进行部分操作时会被杀</p>
+<p><a href="https://github.com/1276486/ZREBypass">https://github.com/1276486/ZREBypass</a></p>
+<p><a href="https://github.com/xiaogang000/XG_NTAI">https://github.com/xiaogang000/XG_NTAI</a></p>
+<p><a href="https://github.com/cseroad/Webshell_Generate">https://github.com/cseroad/Webshell_Generate</a> </p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-1.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-2.png"></p>
+<p><a href="https://github.com/hackerxj007/Bypass_Webshell">https://github.com/hackerxj007/Bypass_Webshell</a></p>
+<p>内部项目举例：</p>
+<p><a href="https://mp.weixin.qq.com/s/03F08rKA3CRk3AFh4Pewxg">https://mp.weixin.qq.com/s/03F08rKA3CRk3AFh4Pewxg</a></p>
+<p><a href="https://mp.weixin.qq.com/s/XZl9UJl7RDoysgTKpsrufg">https://mp.weixin.qq.com/s/XZl9UJl7RDoysgTKpsrufg</a></p>
+<h1 id="二、查杀平台举例："><a href="#二、查杀平台举例：" class="headerlink" title="二、查杀平台举例："></a>二、查杀平台举例：</h1><p>阿里检测：<a href="https://ti.aliyun.com/#/sastiFile">https://ti.aliyun.com/#/sastiFile</a></p>
+<p>长亭检测：<a href="https://rivers.chaitin.cn/webShell">https://rivers.chaitin.cn/webShell</a></p>
+<p>牧云检测：<a href="https://stack.chaitin.com/">https://stack.chaitin.com/</a></p>
+<p>微步检测：<a href="https://s.threatbook.com/">https://s.threatbook.com/</a></p>
+<p>河马检测：<a href="https://n.shellpub.com/">https://n.shellpub.com/</a></p>
+<p>默安检测：<a href="https://ti.moresec.cn/">https://ti.moresec.cn/</a></p>
+<p>VirusTotal：<a href="https://www.virustotal.com/gui/home/upload">https://www.virustotal.com/gui/home/upload</a></p>
+<p>各类WAF及杀毒：火绒，DF，360全家桶，卡巴斯基，云沙箱平台，雷池等</p>
+<h2 id="Suricata-是一款免费、开源、高性能的网络威胁检测引擎，支持实时入侵检测、入侵防御和网络安全监控。"><a href="#Suricata-是一款免费、开源、高性能的网络威胁检测引擎，支持实时入侵检测、入侵防御和网络安全监控。" class="headerlink" title="Suricata 是一款免费、开源、高性能的网络威胁检测引擎，支持实时入侵检测、入侵防御和网络安全监控。"></a><strong>Suricata 是一款免费、开源、高性能的网络威胁检测引擎，支持实时入侵检测、入侵防御和网络安全监控。</strong></h2><p>检测冰蝎后门：（冰蝎几个版本）</p>
+<p>安装：apt install suricata</p>
+<p>监控：suricata -c &#x2F;etc&#x2F;suricata&#x2F;suricata.yaml -i eth0 -s &#x2F;etc&#x2F;suricata&#x2F;rules&#x2F;Behinder3.rules</p>
+<p>查看：cat &#x2F;var&#x2F;log&#x2F;suricata&#x2F;fast.log</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-3.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-4.png"></p>
+<p>加载冰蝎3的规则，我们使用冰蝎3操作发现会被标记流量，当我们使用魔改版的冰蝎就没有了，因为检测是通过冰蝎的流量特征&#x2F;工具指纹等，魔改版这些有改动所有匹配不上。</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-5.png"><br>魔改冰蝎有profile文件选择，原版冰蝎默认请求头、加密流量特征很固定，安全设备有规则，一眼识别出来。魔改的每个profile写好了一套预设：请求头、cookie、响应码、包长度、访问行为</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-6.png"></p>
+<p>魔改后检测不到流量了</p>
+<p>Suricata规则下载：</p>
+<ol start="0">
+<li></li>
+</ol>
+<p><a href="https://github.com/al0ne/suricata-rules">https://github.com/al0ne/suricata-rules</a></p>
+<p><a href="https://github.com/ptresearch/AttackDetection">https://github.com/ptresearch/AttackDetection</a></p>
+<ol>
+<li></li>
+</ol>
+<p>规则集名称：Proofpoint–EmergingThreatsOpenRuleset[et&#x2F;open]</p>
+<p>获取：<a href="https://rules.emergingthreats.net/open/">https://rules.emergingthreats.net/open/</a></p>
+<ol start="2">
+<li></li>
+</ol>
+<p>规则集名称：Proofpoint–EmergingThreatsProRuleset[et&#x2F;pro]</p>
+<p>获取：<a href="https://rules.emergingthreats.net/PRO_download_instructions.html">https://rules.emergingthreats.net/PRO_download_instructions.html</a></p>
+<ol start="3">
+<li></li>
+</ol>
+<p>规则集名称：OISF–SuricataTrafficID ruleset [oisf&#x2F;trafficid]</p>
+<p>获取：<a href="https://openinfosecfoundation.org/rules/trafficid/trafficid.rules">https://openinfosecfoundation.org/rules/trafficid/trafficid.rules</a></p>
+<ol start="4">
+<li></li>
+</ol>
+<p>规则集名称：PositiveTechnologies–PositiveTechnologiesAttackDetectionTeam ruleset [ptresearch&#x2F;attackdetection]</p>
+<p>获取：<a href="https://raw.githubusercontent.com/ptresearch/AttackDetection/master/pt.rules.tar.gz">https://raw.githubusercontent.com/ptresearch/AttackDetection/master/pt.rules.tar.gz</a></p>
+<ol start="5">
+<li></li>
+</ol>
+<p>规则集名称：Secureworks–Secureworks suricata-enhanced ruleset [scwx&#x2F;enhanced]</p>
+<p>获取：<a href="https://www.secureworks.com/contact/">https://www.secureworks.com/contact/</a></p>
+<ol start="6">
+<li></li>
+</ol>
+<p>规则集名称：Secureworks–Secureworks suricata-malware ruleset</p>
+<p>获取：<a href="https://www.secureworks.com/contact/">https://www.secureworks.com/contact/</a></p>
+<ol start="7">
+<li></li>
+</ol>
+<p>规则集名称：Secureworks–Secureworks suricata-security ruleset [scwx&#x2F;security]</p>
+<p>获取：<a href="https://www.secureworks.com/contact/">https://www.secureworks.com/contact/</a></p>
+<ol start="8">
+<li></li>
+</ol>
+<p>规则集名称：Abuse.ch –Abuse.ch SSLBlacklist</p>
+<p>获取：<a href="https://sslbl.abuse.ch/blacklist/sslblacklist.rules">https://sslbl.abuse.ch/blacklist/sslblacklist.rules</a></p>
+<ol start="9">
+<li></li>
+</ol>
+<p>规则集名称：Abuse.ch –Abuse.ch SuricataJA3FingerprintRuleset[sslbl&#x2F;ja3-fingerprints]</p>
+<p>获取：<a href="https://sslbl.abuse.ch/blacklist/ja3_fingerprints.rules">https://sslbl.abuse.ch/blacklist/ja3_fingerprints.rules</a></p>
+<ol start="10">
+<li></li>
+</ol>
+<p>规则集名称：Etnetera a.s.–Etnetera aggressive IP blacklist</p>
+<p>获取：<a href="https://security.etnetera.cz/feeds/etn_aggressive.rules">https://security.etnetera.cz/feeds/etn_aggressive.rules</a></p>
+<ol start="11">
+<li></li>
+</ol>
+<p>规则集名称：tgreen –Threat hunting rules [tgreen&#x2F;hunting]</p>
+<p>获取：<a href="https://raw.githubusercontent.com/travisbgreen/hunting-rules/master/hunting.rules">https://raw.githubusercontent.com/travisbgreen/hunting-rules/master/hunting.rules</a></p>
+<ol start="12">
+<li></li>
+</ol>
+<p>规则集名称：malsilo –Commodity malware rules [malsilo&#x2F;win-malware]</p>
+<p>获取：</p>
+<p><a href="https://malsilo.gitlab.io/feeds/dumps/malsilo.rules.tar.gz">https://malsilo.gitlab.io/feeds/dumps/malsilo.rules.tar.gz</a></p>
+<ol start="13">
+<li></li>
+</ol>
+<p>规则集名称：StamusNetworks–Lateral movement rules [stamus&#x2F;lateral]</p>
+<p>获取：</p>
+<p><a href="https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz">https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz</a></p>
+]]></content>
+      <categories>
+        <category>小迪安全课程学习笔记(免杀对抗)</category>
+      </categories>
+      <tags>
+        <tag>笔记</tag>
       </tags>
   </entry>
 </search>

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 7.3.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+  <link rel="stylesheet" href="/lib/pace/pace-theme-minimal.min.css">
+  <script src="/lib/pace/pace.min.js"></script>
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"zhigaopx.xyz","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":false,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":false,"nav":null,"activeClass":"livere"},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta property="og:type" content="article">
+<meta property="og:title" content="第209天-WebShell篇&amp;静态代码&amp;调用拦截&amp;流量特征&amp;加密混淆&amp;脚本加载执行&amp;Profile头部">
+<meta property="og:url" content="http://zhigaopx.xyz/2026/12/30/%E7%AC%AC209%E5%A4%A9-WebShell%E7%AF%87-%E9%9D%99%E6%80%81%E4%BB%A3%E7%A0%81-%E8%B0%83%E7%94%A8%E6%8B%A6%E6%88%AA-%E6%B5%81%E9%87%8F%E7%89%B9%E5%BE%81-%E5%8A%A0%E5%AF%86%E6%B7%B7%E6%B7%86-%E8%84%9A%E6%9C%AC%E5%8A%A0%E8%BD%BD%E6%89%A7%E8%A1%8C-Profile%E5%A4%B4%E9%83%A8/index.html">
+<meta property="og:site_name" content="Voyage Memo">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://zhigaopx.xyz/images/209-1.png">
+<meta property="og:image" content="http://zhigaopx.xyz/images/209-2.png">
+<meta property="og:image" content="http://zhigaopx.xyz/images/209-3.png">
+<meta property="og:image" content="http://zhigaopx.xyz/images/209-4.png">
+<meta property="og:image" content="http://zhigaopx.xyz/images/209-5.png">
+<meta property="og:image" content="http://zhigaopx.xyz/images/209-6.png">
+<meta property="article:published_time" content="2026-12-30T03:09:36.000Z">
+<meta property="article:modified_time" content="2026-12-30T03:12:00.044Z">
+<meta property="article:author" content="智高">
+<meta property="article:tag" content="笔记">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://zhigaopx.xyz/images/209-1.png">
+
+<link rel="canonical" href="http://zhigaopx.xyz/2026/12/30/%E7%AC%AC209%E5%A4%A9-WebShell%E7%AF%87-%E9%9D%99%E6%80%81%E4%BB%A3%E7%A0%81-%E8%B0%83%E7%94%A8%E6%8B%A6%E6%88%AA-%E6%B5%81%E9%87%8F%E7%89%B9%E5%BE%81-%E5%8A%A0%E5%AF%86%E6%B7%B7%E6%B7%86-%E8%84%9A%E6%9C%AC%E5%8A%A0%E8%BD%BD%E6%89%A7%E8%A1%8C-Profile%E5%A4%B4%E9%83%A8/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>第209天-WebShell篇&静态代码&调用拦截&流量特征&加密混淆&脚本加载执行&Profile头部 | Voyage Memo</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">Voyage Memo</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a>
+
+  </li>
+        <li class="menu-item menu-item-categories">
+
+    <a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="http://zhigaopx.xyz/2026/12/30/%E7%AC%AC209%E5%A4%A9-WebShell%E7%AF%87-%E9%9D%99%E6%80%81%E4%BB%A3%E7%A0%81-%E8%B0%83%E7%94%A8%E6%8B%A6%E6%88%AA-%E6%B5%81%E9%87%8F%E7%89%B9%E5%BE%81-%E5%8A%A0%E5%AF%86%E6%B7%B7%E6%B7%86-%E8%84%9A%E6%9C%AC%E5%8A%A0%E8%BD%BD%E6%89%A7%E8%A1%8C-Profile%E5%A4%B4%E9%83%A8/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/photo.jpg">
+      <meta itemprop="name" content="智高">
+      <meta itemprop="description" content="正因为我有能力跨越，这个考验才会降临!">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Voyage Memo">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          第209天-WebShell篇&静态代码&调用拦截&流量特征&加密混淆&脚本加载执行&Profile头部
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-12-30 11:09:36 / 修改时间：11:12:00" itemprop="dateCreated datePublished" datetime="2026-12-30T11:09:36+08:00">2026-12-30</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分类于</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E5%B0%8F%E8%BF%AA%E5%AE%89%E5%85%A8%E8%AF%BE%E7%A8%8B%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E5%85%8D%E6%9D%80%E5%AF%B9%E6%8A%97/" itemprop="url" rel="index"><span itemprop="name">小迪安全课程学习笔记(免杀对抗)</span></a>
+                </span>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p><font></font></p>
+<span id="more"></span>
+
+
+<blockquote>
+<p><font style="color:#000000;">知识点：</font></p>
+<p><font style="color:#000000;">1、环境准备-</font><font style="color:#000000;">防护</font><font style="color:#000000;">系统&amp;杀毒产品&amp;</font><font style="color:#000000;">流量云沙箱</font></p>
+<p><font style="color:#000000;">2、WebShell-静态对抗&amp;动态对抗&amp;工具对抗</font></p>
+<p><font style="color:#000000;">章节点：</font></p>
+<p><font style="color:#000000;">1、免杀对象-火R&#x2F;X60全家桶&#x2F;DF&#x2F;卡巴&#x2F;Nod32&#x2F;ESET</font><font style="color:#000000;">&#x2F;</font><font style="color:#000000;">EDR</font><font style="color:#000000;">&#x2F;</font><font style="color:#000000;">微步等</font></p>
+<p><font style="color:#000000;">2、源码魔改-C</font><font style="color:#000000;">2类</font><font style="color:#000000;">&#x2F;Mimikatz&#x2F;冰蝎&#x2F;哥斯拉&#x2F;Fscan&#x2F;Frp</font><font style="color:#000000;">&#x2F;NPS</font><font style="color:#000000;">等</font></p>
+<p><font style="color:#000000;">3、静态手法-特征码&#x2F;抗沙箱&#x2F;抗调试&#x2F;加密混淆&amp;隐写分离&amp;内存封装等</font></p>
+<p><font style="color:#000000;">4、动态手法-API操作&#x2F;注入劫持&#x2F;</font><font style="color:#000000;">回调</font><font style="color:#000000;">&#x2F;DEP&#x2F;APC&#x2F;ASMI&#x2F;ETW&#x2F;Syscall</font></p>
+<p><font style="color:#000000;">5、</font><font style="color:#000000;">动态手法-</font><font style="color:#000000;">PEB&#x2F;IAT&#x2F;致盲&#x2F;InlineHOOK&#x2F;Detours&#x2F;RWX&#x2F;DEP机制等</font></p>
+<p><font style="color:#000000;">7、武器开发-中转Profile&#x2F;ShellCode加载器&#x2F;BOF插件&#x2F;白加黑筛选等</font></p>
+<p><font style="color:#000000;">8、保护手法-待补充</font></p>
+<p><font style="color:#000000;">简要点：</font></p>
+<p><font style="color:#000000;">1、认知需要免杀的对象有哪些</font></p>
+<p><font style="color:#000000;">-各类杀毒产品，EDR，</font><font style="color:#000000;">N&#x2F;H&#x2F;IDS，云沙箱</font><font style="color:#000000;">平台等</font></p>
+<p><font style="color:#000000;">2、认知需要免杀的目标有哪些</font></p>
+<p><font style="color:#000000;">-Webshell&#x2F;内存马</font></p>
+<p><font style="color:#000000;">-C2&#x2F;</font><font style="color:#000000;">银狐&#x2F;Vshell</font><font style="color:#000000;">类</font></p>
+<p><font style="color:#000000;">-渗透测试安全工具类</font></p>
+<p><font style="color:#000000;">-红队APT钓鱼文档类</font></p>
+<p><font style="color:#000000;">3、认知需要免杀的技术有哪些</font></p>
+<p><font style="color:#000000;">静态手法，动态手法，保护手法，二改魔改，武器开发等</font></p>
+</blockquote>
+<p><font style="color:#ff0000;background-color:#ffff00;"></font></p>
+<p><font style="color:#ff0000;background-color:#ffff00;">演示案例：</font></p>
+<p><font style="color:#ff0000;background-color:#ffffff;">➢ 免杀对抗-Webshell篇-静态代码&amp;动态调用&amp;工具指纹</font></p>
+<p><font style="color:#ff0000;background-color:#ffffff;"></font></p>
+<p><font style="color:#ff0000;background-color:#ffffff;">这节课也没讲什么内容，就是引出了一些内容</font></p>
+<p>引出问题：</p>
+<p>1、webshell工具里面的后门代码不被杀毒检测到-加密混淆</p>
+<p>2、webshell工具里面的功能操作不被杀毒拦截到-二开魔改</p>
+<p>3、webshell工具里面的操作连接不被平台捕获到-魔改开发</p>
+<p><font style="color:#ff0000;background-color:#ffffff;"></font></p>
+<h1 id="一、开源项目举例"><a href="#一、开源项目举例" class="headerlink" title="一、开源项目举例"></a>一、开源项目举例</h1><p>这些就是不同的webshell生成器&#x2F;代码混淆，不全部演示！无非就是webshell的写法不一样，上传成功不代表不查杀，我们上传webshell最终目的还是要操作的，但是进行部分操作时会被杀</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/1276486/ZREBypass">https://github.com/1276486/ZREBypass</a></p>
+<p><a target="_blank" rel="noopener" href="https://github.com/xiaogang000/XG_NTAI">https://github.com/xiaogang000/XG_NTAI</a></p>
+<p><a target="_blank" rel="noopener" href="https://github.com/cseroad/Webshell_Generate">https://github.com/cseroad/Webshell_Generate</a> </p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-1.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-2.png"></p>
+<p><a target="_blank" rel="noopener" href="https://github.com/hackerxj007/Bypass_Webshell">https://github.com/hackerxj007/Bypass_Webshell</a></p>
+<p>内部项目举例：</p>
+<p><a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/03F08rKA3CRk3AFh4Pewxg">https://mp.weixin.qq.com/s/03F08rKA3CRk3AFh4Pewxg</a></p>
+<p><a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/XZl9UJl7RDoysgTKpsrufg">https://mp.weixin.qq.com/s/XZl9UJl7RDoysgTKpsrufg</a></p>
+<h1 id="二、查杀平台举例："><a href="#二、查杀平台举例：" class="headerlink" title="二、查杀平台举例："></a>二、查杀平台举例：</h1><p>阿里检测：<a target="_blank" rel="noopener" href="https://ti.aliyun.com/#/sastiFile">https://ti.aliyun.com/#/sastiFile</a></p>
+<p>长亭检测：<a target="_blank" rel="noopener" href="https://rivers.chaitin.cn/webShell">https://rivers.chaitin.cn/webShell</a></p>
+<p>牧云检测：<a target="_blank" rel="noopener" href="https://stack.chaitin.com/">https://stack.chaitin.com/</a></p>
+<p>微步检测：<a target="_blank" rel="noopener" href="https://s.threatbook.com/">https://s.threatbook.com/</a></p>
+<p>河马检测：<a target="_blank" rel="noopener" href="https://n.shellpub.com/">https://n.shellpub.com/</a></p>
+<p>默安检测：<a target="_blank" rel="noopener" href="https://ti.moresec.cn/">https://ti.moresec.cn/</a></p>
+<p>VirusTotal：<a target="_blank" rel="noopener" href="https://www.virustotal.com/gui/home/upload">https://www.virustotal.com/gui/home/upload</a></p>
+<p>各类WAF及杀毒：火绒，DF，360全家桶，卡巴斯基，云沙箱平台，雷池等</p>
+<h2 id="Suricata-是一款免费、开源、高性能的网络威胁检测引擎，支持实时入侵检测、入侵防御和网络安全监控。"><a href="#Suricata-是一款免费、开源、高性能的网络威胁检测引擎，支持实时入侵检测、入侵防御和网络安全监控。" class="headerlink" title="Suricata 是一款免费、开源、高性能的网络威胁检测引擎，支持实时入侵检测、入侵防御和网络安全监控。"></a><strong>Suricata 是一款免费、开源、高性能的网络威胁检测引擎，支持实时入侵检测、入侵防御和网络安全监控。</strong></h2><p>检测冰蝎后门：（冰蝎几个版本）</p>
+<p>安装：apt install suricata</p>
+<p>监控：suricata -c &#x2F;etc&#x2F;suricata&#x2F;suricata.yaml -i eth0 -s &#x2F;etc&#x2F;suricata&#x2F;rules&#x2F;Behinder3.rules</p>
+<p>查看：cat &#x2F;var&#x2F;log&#x2F;suricata&#x2F;fast.log</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-3.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-4.png"></p>
+<p>加载冰蝎3的规则，我们使用冰蝎3操作发现会被标记流量，当我们使用魔改版的冰蝎就没有了，因为检测是通过冰蝎的流量特征&#x2F;工具指纹等，魔改版这些有改动所有匹配不上。</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-5.png"><br>魔改冰蝎有profile文件选择，原版冰蝎默认请求头、加密流量特征很固定，安全设备有规则，一眼识别出来。魔改的每个profile写好了一套预设：请求头、cookie、响应码、包长度、访问行为</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/images/209-6.png"></p>
+<p>魔改后检测不到流量了</p>
+<p>Suricata规则下载：</p>
+<ol start="0">
+<li></li>
+</ol>
+<p><a target="_blank" rel="noopener" href="https://github.com/al0ne/suricata-rules">https://github.com/al0ne/suricata-rules</a></p>
+<p><a target="_blank" rel="noopener" href="https://github.com/ptresearch/AttackDetection">https://github.com/ptresearch/AttackDetection</a></p>
+<ol>
+<li></li>
+</ol>
+<p>规则集名称：Proofpoint–EmergingThreatsOpenRuleset[et&#x2F;open]</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://rules.emergingthreats.net/open/">https://rules.emergingthreats.net/open/</a></p>
+<ol start="2">
+<li></li>
+</ol>
+<p>规则集名称：Proofpoint–EmergingThreatsProRuleset[et&#x2F;pro]</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://rules.emergingthreats.net/PRO_download_instructions.html">https://rules.emergingthreats.net/PRO_download_instructions.html</a></p>
+<ol start="3">
+<li></li>
+</ol>
+<p>规则集名称：OISF–SuricataTrafficID ruleset [oisf&#x2F;trafficid]</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://openinfosecfoundation.org/rules/trafficid/trafficid.rules">https://openinfosecfoundation.org/rules/trafficid/trafficid.rules</a></p>
+<ol start="4">
+<li></li>
+</ol>
+<p>规则集名称：PositiveTechnologies–PositiveTechnologiesAttackDetectionTeam ruleset [ptresearch&#x2F;attackdetection]</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://raw.githubusercontent.com/ptresearch/AttackDetection/master/pt.rules.tar.gz">https://raw.githubusercontent.com/ptresearch/AttackDetection/master/pt.rules.tar.gz</a></p>
+<ol start="5">
+<li></li>
+</ol>
+<p>规则集名称：Secureworks–Secureworks suricata-enhanced ruleset [scwx&#x2F;enhanced]</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://www.secureworks.com/contact/">https://www.secureworks.com/contact/</a></p>
+<ol start="6">
+<li></li>
+</ol>
+<p>规则集名称：Secureworks–Secureworks suricata-malware ruleset</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://www.secureworks.com/contact/">https://www.secureworks.com/contact/</a></p>
+<ol start="7">
+<li></li>
+</ol>
+<p>规则集名称：Secureworks–Secureworks suricata-security ruleset [scwx&#x2F;security]</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://www.secureworks.com/contact/">https://www.secureworks.com/contact/</a></p>
+<ol start="8">
+<li></li>
+</ol>
+<p>规则集名称：Abuse.ch –Abuse.ch SSLBlacklist</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://sslbl.abuse.ch/blacklist/sslblacklist.rules">https://sslbl.abuse.ch/blacklist/sslblacklist.rules</a></p>
+<ol start="9">
+<li></li>
+</ol>
+<p>规则集名称：Abuse.ch –Abuse.ch SuricataJA3FingerprintRuleset[sslbl&#x2F;ja3-fingerprints]</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://sslbl.abuse.ch/blacklist/ja3_fingerprints.rules">https://sslbl.abuse.ch/blacklist/ja3_fingerprints.rules</a></p>
+<ol start="10">
+<li></li>
+</ol>
+<p>规则集名称：Etnetera a.s.–Etnetera aggressive IP blacklist</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://security.etnetera.cz/feeds/etn_aggressive.rules">https://security.etnetera.cz/feeds/etn_aggressive.rules</a></p>
+<ol start="11">
+<li></li>
+</ol>
+<p>规则集名称：tgreen –Threat hunting rules [tgreen&#x2F;hunting]</p>
+<p>获取：<a target="_blank" rel="noopener" href="https://raw.githubusercontent.com/travisbgreen/hunting-rules/master/hunting.rules">https://raw.githubusercontent.com/travisbgreen/hunting-rules/master/hunting.rules</a></p>
+<ol start="12">
+<li></li>
+</ol>
+<p>规则集名称：malsilo –Commodity malware rules [malsilo&#x2F;win-malware]</p>
+<p>获取：</p>
+<p><a target="_blank" rel="noopener" href="https://malsilo.gitlab.io/feeds/dumps/malsilo.rules.tar.gz">https://malsilo.gitlab.io/feeds/dumps/malsilo.rules.tar.gz</a></p>
+<ol start="13">
+<li></li>
+</ol>
+<p>规则集名称：StamusNetworks–Lateral movement rules [stamus&#x2F;lateral]</p>
+<p>获取：</p>
+<p><a target="_blank" rel="noopener" href="https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz">https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz</a></p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E7%AC%94%E8%AE%B0/" rel="tag"># 笔记</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/2026/12/29/CNVD+1/" rel="prev" title="CNVD + 1">
+      <i class="fa fa-chevron-left"></i> CNVD + 1
+    </a></div>
+      <div class="post-nav-item"></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    
+  <div class="comments">
+    <div id="lv-container" data-id="city" data-uid="w0aFeK3v2HV9LRG7Ubh6"></div>
+  </div>
+  
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+
+<livere-comment client-id="w0aFeK3v2HV9LRG7Ubh6"></livere-comment>
+<script type="module" src="https://www.livere.org/livere-widget.js"></script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E4%B8%BE%E4%BE%8B"><span class="nav-number">1.</span> <span class="nav-text">一、开源项目举例</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%9F%A5%E6%9D%80%E5%B9%B3%E5%8F%B0%E4%B8%BE%E4%BE%8B%EF%BC%9A"><span class="nav-number">2.</span> <span class="nav-text">二、查杀平台举例：</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#Suricata-%E6%98%AF%E4%B8%80%E6%AC%BE%E5%85%8D%E8%B4%B9%E3%80%81%E5%BC%80%E6%BA%90%E3%80%81%E9%AB%98%E6%80%A7%E8%83%BD%E7%9A%84%E7%BD%91%E7%BB%9C%E5%A8%81%E8%83%81%E6%A3%80%E6%B5%8B%E5%BC%95%E6%93%8E%EF%BC%8C%E6%94%AF%E6%8C%81%E5%AE%9E%E6%97%B6%E5%85%A5%E4%BE%B5%E6%A3%80%E6%B5%8B%E3%80%81%E5%85%A5%E4%BE%B5%E9%98%B2%E5%BE%A1%E5%92%8C%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8%E7%9B%91%E6%8E%A7%E3%80%82"><span class="nav-number">2.1.</span> <span class="nav-text">Suricata 是一款免费、开源、高性能的网络威胁检测引擎，支持实时入侵检测、入侵防御和网络安全监控。</span></a></li></ol></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="智高"
+      src="/images/photo.jpg">
+  <p class="site-author-name" itemprop="name">智高</p>
+  <div class="site-description" itemprop="description">正因为我有能力跨越，这个考验才会降临!</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">62</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+          
+        <span class="site-state-item-count">8</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+          
+        <span class="site-state-item-count">4</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Spider-px" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Spider-px" rel="noopener" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">智高</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script color='0,0,0' opacity='0.7' zIndex='' count='90' src="/lib/canvas-nest/canvas-nest-nomobile.min.js"></script>
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+
+<script>
+NexT.utils.loadComments(document.querySelector('#lv-container'), () => {
+  window.livereOptions = {
+    refer: location.pathname.replace(CONFIG.root, '').replace('index.html', '')
+  };
+  (function(d, s) {
+    var j, e = d.getElementsByTagName(s)[0];
+    if (typeof LivereTower === 'function') { return; }
+    j = d.createElement(s);
+    j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+    j.async = true;
+    e.parentNode.insertBefore(j, e);
+  })(document, 'script');
+});
+</script>
+
+</body>
+</html>
